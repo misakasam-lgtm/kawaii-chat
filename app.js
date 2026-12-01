@@ -371,6 +371,7 @@ class StockSimulatorApp {
     // 初始化时钟和渲染
     this.initClock();
     this.renderAvatarModal();
+    this.restoreSavedAvatar();
   }
 
   cacheElements() {
@@ -549,12 +550,15 @@ class StockSimulatorApp {
       if (file) {
         const reader = new FileReader();
         reader.onload = (event) => {
-          this.setCustomAvatarImage(event.target.result);
-          this.closeAvatarModal();
-          this.sound.playGainChime();
+          this.compressAvatarImage(event.target.result, 160).then((compressedSrc) => {
+            this.setCustomAvatarImage(compressedSrc);
+            this.closeAvatarModal();
+            this.sound.playGainChime();
+          });
         };
         reader.readAsDataURL(file);
       }
+      e.target.value = '';
     });
 
     // 9. 录屏色度抠图背景切换
@@ -1459,18 +1463,79 @@ class StockSimulatorApp {
     });
   }
 
-  setPresetAvatar(av) {
+  setPresetAvatar(av, skipSave = false) {
     this.avatarImage.style.display = 'none';
     this.avatarSvgWrap.style.display = 'flex';
     this.avatarSvgWrap.innerHTML = av.svg;
-    this.triggerAvatarJump();
+    if (!skipSave) {
+      this.saveAvatarToStorage({ type: 'preset', id: av.id });
+      this.triggerAvatarJump();
+    }
   }
 
-  setCustomAvatarImage(src) {
+  setCustomAvatarImage(src, skipSave = false) {
     this.avatarSvgWrap.style.display = 'none';
     this.avatarImage.style.display = 'block';
     this.avatarImage.src = src;
-    this.triggerAvatarJump();
+    if (!skipSave) {
+      this.saveAvatarToStorage({ type: 'custom', src });
+      this.triggerAvatarJump();
+    }
+  }
+
+  // 本地存储：自动记忆上次选择的预设或自定义头像
+  compressAvatarImage(dataUrl, maxSize = 160) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const ratio = Math.min(maxSize / img.width, maxSize / img.height, 1);
+          const w = Math.max(1, Math.round(img.width * ratio));
+          const h = Math.max(1, Math.round(img.height * ratio));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.85));
+        } catch (err) {
+          resolve(dataUrl);
+        }
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
+  }
+
+  saveAvatarToStorage(avatarObj) {
+    try {
+      localStorage.setItem('stock_sim_avatar_v1', JSON.stringify(avatarObj));
+    } catch (e) {
+      // 忽略无痕模式或存储空间不足导致的异常
+    }
+  }
+
+  restoreSavedAvatar() {
+    try {
+      const raw = localStorage.getItem('stock_sim_avatar_v1');
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved) return;
+
+      if (saved.type === 'custom' && saved.src) {
+        this.setCustomAvatarImage(saved.src, true);
+        document.querySelectorAll('.preset-avatar-item').forEach(i => i.classList.remove('selected'));
+      } else if (saved.type === 'preset' && saved.id) {
+        const idx = PRESET_AVATARS.findIndex(a => a.id === saved.id);
+        if (idx !== -1) {
+          this.setPresetAvatar(PRESET_AVATARS[idx], true);
+          const items = this.presetAvatarGrid.querySelectorAll('.preset-avatar-item');
+          items.forEach((el, i) => el.classList.toggle('selected', i === idx));
+        }
+      }
+    } catch (e) {
+      // 读取失败则保持默认头像
+    }
   }
 
   openAvatarModal() {

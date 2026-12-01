@@ -466,8 +466,9 @@ class KawaiiChatApp {
     this.bindEvents();
     this.initClock();
 
-    // 默认载入夜宵讨论剧本
+    // 默认载入剧本后，若本地存有上次设置的角色与头像，自动恢复
     this.loadPreset('supper');
+    this.restoreSavedCharacters();
     this.renderAvatarModal();
     this.renderStickerModal();
   }
@@ -672,17 +673,21 @@ class KawaiiChatApp {
     this.characterAvatarFileInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (file && this.editingAvatarCharId) {
+        const targetCharId = this.editingAvatarCharId;
         const reader = new FileReader();
         reader.onload = (event) => {
-          this.setCharacterAvatar(this.editingAvatarCharId, {
-            type: 'custom',
-            src: event.target.result
+          this.compressAvatarImage(event.target.result, 160).then((compressedSrc) => {
+            this.setCharacterAvatar(targetCharId, {
+              type: 'custom',
+              src: compressedSrc
+            });
+            this.closeAvatarModal();
+            this.sound.playStickerChime();
           });
-          this.closeAvatarModal();
-          this.sound.playStickerChime();
         };
         reader.readAsDataURL(file);
       }
+      e.target.value = '';
     });
 
     // 10. 表情包模态框关闭与文件上传
@@ -817,6 +822,7 @@ class KawaiiChatApp {
         const char = this.characters.find(c => c.id === charId);
         if (char) {
           char.name = e.target.value.trim() || '未命名角色';
+          this.saveCharactersToStorage();
           // 自动同步更新消息列表中的角色下拉项与手机屏幕内气泡
           this.updateAllMessagesCharacterBinding();
         }
@@ -829,6 +835,7 @@ class KawaiiChatApp {
         const char = this.characters.find(c => c.id === charId);
         if (char) {
           char.side = e.target.value;
+          this.saveCharactersToStorage();
           this.updateAllMessagesCharacterBinding();
         }
       });
@@ -840,6 +847,7 @@ class KawaiiChatApp {
         const char = this.characters.find(c => c.id === charId);
         if (char) {
           char.theme = e.target.value;
+          this.saveCharactersToStorage();
           this.updateAllMessagesCharacterBinding();
         }
       });
@@ -866,6 +874,7 @@ class KawaiiChatApp {
       theme: ['pink', 'green', 'yellow', 'purple', 'blue'][idx % 5]
     };
     this.characters.push(newChar);
+    this.saveCharactersToStorage();
     this.renderCharactersGrid();
     this.renderMessagesTable();
   }
@@ -878,6 +887,7 @@ class KawaiiChatApp {
     this.messages.forEach(m => {
       if (m.charId === charId) m.charId = fallbackId;
     });
+    this.saveCharactersToStorage();
     this.renderCharactersGrid();
     this.renderMessagesTable();
   }
@@ -893,8 +903,76 @@ class KawaiiChatApp {
     const char = this.characters.find(c => c.id === charId);
     if (!char) return;
     char.avatar = avatarObj;
+    this.saveCharactersToStorage();
     this.renderCharactersGrid();
     this.updateAllMessagesCharacterBinding();
+  }
+
+  // ==========================================
+  // 本地存储：自动记忆角色名称、头像与样式
+  // ==========================================
+  compressAvatarImage(dataUrl, maxSize = 160) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const ratio = Math.min(maxSize / img.width, maxSize / img.height, 1);
+          const w = Math.max(1, Math.round(img.width * ratio));
+          const h = Math.max(1, Math.round(img.height * ratio));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.85));
+        } catch (err) {
+          resolve(dataUrl);
+        }
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
+  }
+
+  saveCharactersToStorage() {
+    try {
+      localStorage.setItem('chat_sim_characters_v1', JSON.stringify(this.characters));
+    } catch (e) {
+      // 忽略无痕模式或存储空间不足导致的异常
+    }
+  }
+
+  restoreSavedCharacters() {
+    try {
+      const raw = localStorage.getItem('chat_sim_characters_v1');
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!Array.isArray(saved) || saved.length === 0) return;
+
+      const validSaved = saved.filter(c => c && c.id && c.name && c.avatar);
+      if (validSaved.length === 0) return;
+
+      // 将预设消息中原有的 charId 按顺序映射到已保存的角色，避免角色不匹配
+      const oldIds = [];
+      this.messages.forEach(m => {
+        if (!oldIds.includes(m.charId)) oldIds.push(m.charId);
+      });
+      const idMap = {};
+      oldIds.forEach((oldId, idx) => {
+        const direct = validSaved.find(c => c.id === oldId);
+        idMap[oldId] = direct ? direct.id : validSaved[idx % validSaved.length].id;
+      });
+
+      this.characters = validSaved;
+      this.messages.forEach(m => {
+        if (idMap[m.charId]) m.charId = idMap[m.charId];
+      });
+
+      this.renderCharactersGrid();
+      this.renderMessagesTable();
+    } catch (e) {
+      // 读取失败则保持默认配置
+    }
   }
 
   // ==========================================
