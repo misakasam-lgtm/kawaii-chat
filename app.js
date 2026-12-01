@@ -10,7 +10,7 @@
 const PRESET_AVATARS = [
   {
     id: 'cat',
-    name: '软萌猫咪',
+    name: '小猫咪',
     svg: `<svg viewBox="0 0 64 64" class="preset-avatar-svg">
       <circle cx="32" cy="32" r="30" fill="#ffe4ec"/>
       <path d="M14 26 L22 10 L30 24 Z" fill="#ff8da1"/>
@@ -107,7 +107,7 @@ const PRESET_AVATARS = [
   },
   {
     id: 'chick',
-    name: '萌萌小鸡',
+    name: '小鸡',
     svg: `<svg viewBox="0 0 64 64" class="preset-avatar-svg">
       <circle cx="32" cy="32" r="30" fill="#fef9c3"/>
       <path d="M32 10 Q35 6 36 12" stroke="#f59e0b" stroke-width="2.5" fill="none"/>
@@ -1196,7 +1196,7 @@ class StockSimulatorApp {
     this.updatePlayUiState();
 
     this.statusPulseDot.classList.add('playing');
-    this.playStatusText.textContent = '走势动画正在播放中...';
+    this.playStatusText.textContent = '走势动画正在播放中... ✨';
 
     // 开始逐步步进
     this.scheduleNextStep();
@@ -1360,7 +1360,7 @@ class StockSimulatorApp {
       this.playStatusText.textContent = '动画已暂停，点击「继续」或「下一步」';
       this.statusPulseDot.classList.remove('playing');
     } else {
-      this.playStatusText.textContent = '走势动画正在播放中...';
+      this.playStatusText.textContent = '走势动画正在播放中... ✨';
       this.statusPulseDot.classList.add('playing');
       this.scheduleNextStep();
     }
@@ -1371,7 +1371,7 @@ class StockSimulatorApp {
     this.isPlaying = true;
     this.updatePlayUiState();
     this.statusPulseDot.classList.add('playing');
-    this.playStatusText.textContent = '走势动画正在播放中...';
+    this.playStatusText.textContent = '走势动画正在播放中... ✨';
     this.scheduleNextStep();
   }
 

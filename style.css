@@ -442,7 +442,8 @@ body.focus-mode .exit-focus-btn {
 .phone-stage {
   display: flex;
   justify-content: center;
-  margin-bottom: 36px;
+  margin-top: 56px;
+  margin-bottom: 84px;
   perspective: 1200px;
 }
 
