@@ -13,14 +13,11 @@
 const TOOL_REGISTRY = [
   {
     id: 'chat',
-    title: '聊天动画模拟器',
-    badge: '热门常用',
-    description: '自由配置角色头像、昵称与对话剧本，支持表情包连发、弹跳气泡动画与纯色绿幕抠图录屏。',
-    tags: ['头像本地记忆', '弹跳气泡', '表情包连发', '绿幕抠图'],
+    title: '聊天动画',
+    description: '自定义角色与对话，轻松生成聊天动画',
     href: './chat/',
-    pathLabel: '/chat/',
     theme: 'pink',
-    ctaText: '进入工具',
+    ctaText: '开始使用',
     iconSvg: `<svg viewBox="0 0 64 64" fill="none">
       <rect x="6" y="10" width="38" height="28" rx="12" fill="#ffffff" stroke="#ff5c8a" stroke-width="3"/>
       <circle cx="19" cy="24" r="3" fill="#ff5c8a"/>
@@ -33,14 +30,11 @@ const TOOL_REGISTRY = [
   },
   {
     id: 'stock',
-    title: '股票走势模拟器',
-    badge: '动画特效',
-    description: '自定义折线走势节点与单步盈亏，自动演算账户本金变化，带粒子爆破、数字弹跳与绿幕录屏。',
-    tags: ['自定义节点', '本金自动演算', '粒子特效', '绿幕抠图'],
+    title: '股票走势',
+    description: '自由设定走势与盈亏，生成动态行情动画',
     href: './stock/',
-    pathLabel: '/stock/',
     theme: 'purple',
-    ctaText: '进入工具',
+    ctaText: '开始使用',
     iconSvg: `<svg viewBox="0 0 64 64" fill="none">
       <rect x="8" y="10" width="48" height="44" rx="14" fill="#ffffff" stroke="#8b5cf6" stroke-width="3"/>
       <path d="M16 42 L26 32 L34 37 L48 21" stroke="#ff477e" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -59,7 +53,7 @@ const RimiNekoHub = {
 
   /**
    * 动态注册一个新工具并重新渲染首页卡片
-   * @param {Object} toolConfig - { id, title, badge, description, tags, href, pathLabel, theme, ctaText, iconSvg }
+   * @param {Object} toolConfig - { id, title, description, href, theme, ctaText, iconSvg }
    */
   registerTool(toolConfig) {
     if (!toolConfig || !toolConfig.id || !toolConfig.href) return;
@@ -83,37 +77,30 @@ const RimiNekoHub = {
       card.href = tool.href;
       card.style.animationDelay = `${idx * 0.1}s`;
 
-      const tagsHtml = (tool.tags || [])
-        .map(tag => `<span class="card-tag">${tag}</span>`)
-        .join('');
-
       card.innerHTML = `
         <div class="card-top-row">
           <div class="card-icon-box">
             ${tool.iconSvg || '<span>✨</span>'}
           </div>
-          ${tool.badge ? `<span class="card-status-badge">${tool.badge}</span>` : ''}
         </div>
         <h2 class="card-title">${tool.title}</h2>
         <p class="card-desc">${tool.description || ''}</p>
-        <div class="card-tags">${tagsHtml}</div>
         <div class="card-cta-row">
-          <span class="card-path-hint">${tool.pathLabel || tool.href}</span>
-          <span class="card-cta-btn">${tool.ctaText || '进入工具'} →</span>
+          <span class="card-cta-btn">${tool.ctaText || '开始使用'} →</span>
         </div>
       `;
 
       grid.appendChild(card);
     });
 
-    // 预留扩展新功能的展示占位卡
+    // 敬请期待占位卡
     const placeholder = document.createElement('div');
     placeholder.className = 'tool-card is-coming-soon';
     placeholder.style.animationDelay = `${this.tools.length * 0.1}s`;
     placeholder.innerHTML = `
       <div class="coming-soon-icon">✨</div>
-      <h2 class="coming-soon-title">更多新功能开发中</h2>
-      <p class="coming-soon-desc">已预留模块化扩展位，后续将陆续上线更多实用小工具，敬请期待~</p>
+      <h2 class="coming-soon-title">敬请期待</h2>
+      <p class="coming-soon-desc">更多小工具陆续上线中</p>
     `;
     grid.appendChild(placeholder);
   }

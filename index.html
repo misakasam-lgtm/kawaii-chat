@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RimiNeko 创意工具箱 - 萌系视频素材模拟器</title>
+  <title>RimiNeko 工具箱</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -17,7 +17,7 @@
   <!-- 动态交互粒子背景画布 -->
   <canvas id="bgParticlesCanvas" class="bg-canvas" aria-hidden="true"></canvas>
 
-  <!-- 梦幻渐变光晕与漂浮云朵装饰层 -->
+  <!-- 柔和渐变光晕与漂浮云朵装饰层 -->
   <div class="bg-decorations" aria-hidden="true">
     <div class="aurora-orb orb-1"></div>
     <div class="aurora-orb orb-2"></div>
@@ -30,40 +30,26 @@
 
   <!-- 主内容容器 -->
   <main class="home-container">
-    <!-- 顶部品牌与欢迎区 -->
+    <!-- 顶部标题区 -->
     <header class="hero-header">
       <div class="hero-badge">
-        <span class="badge-dot"></span>
-        <span>🐾 RimiNeko 创意工坊</span>
-        <span>✨</span>
+        <span>🐾</span>
+        <span>RimiNeko</span>
       </div>
 
       <h1 class="hero-title">
-        <span class="title-gradient">萌系视频素材工具箱</span>
+        <span class="title-gradient">视频素材工具箱</span>
       </h1>
-
-      <p class="hero-subtitle">
-        打开浏览器即可制作高颜值录屏动画 · 支持绿幕一键抠图 · 本地自动记忆配置
-      </p>
-
-      <!-- 顶部快捷状态胶囊 -->
-      <div class="hero-stats-bar">
-        <span class="stat-pill">🎬 纯绿幕抠图</span>
-        <span class="stat-pill">📱 手机 / 电脑自适应</span>
-        <span class="stat-pill">💾 头像角色自动记忆</span>
-      </div>
     </header>
 
-    <!-- 工具卡片网格（由 home.js 根据工具注册表动态渲染，方便随时扩展新功能） -->
+    <!-- 工具卡片网格 -->
     <section class="tools-section" aria-label="工具列表">
-      <div class="tools-grid" id="toolsGrid">
-        <!-- 动态渲染工具卡片与扩展占位卡 -->
-      </div>
+      <div class="tools-grid" id="toolsGrid"></div>
     </section>
 
     <!-- 页脚 -->
     <footer class="home-footer">
-      <p>✨ RimiNeko Toolbox · 持续更新更多实用小工具中 ✨</p>
+      <p>RimiNeko</p>
     </footer>
   </main>
 
