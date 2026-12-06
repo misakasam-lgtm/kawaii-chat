@@ -14,10 +14,20 @@ const MIME_TYPES = {
 };
 
 const server = http.createServer((req, res) => {
-  let reqPath = req.url.split('?')[0];
-  if (reqPath === '/') reqPath = '/index.html';
+  let reqPath = decodeURIComponent(req.url.split('?')[0]);
+  if (reqPath === '/') {
+    reqPath = '/index.html';
+  } else if (reqPath.endsWith('/')) {
+    reqPath += 'index.html';
+  }
 
-  const filePath = path.join(__dirname, reqPath);
+  let filePath = path.join(__dirname, reqPath);
+  if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+    res.writeHead(301, { Location: reqPath + '/' });
+    res.end();
+    return;
+  }
+
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
 
